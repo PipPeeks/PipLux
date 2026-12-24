@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self'; object-src 'none'; base-uri 'self';"
+  />
+  <title>PipLux — by PipPeeks</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Custom Frameless Title Bar -->
+    <header class="titlebar" role="banner">
+      <div class="titlebar-brand">
+        <div class="brand-pill">
+          <svg class="brand-emblem" viewBox="0 0 28 28" aria-hidden="true">
+            <defs>
+              <linearGradient id="piplux-emblem-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="currentColor" stop-opacity="1" />
+                <stop offset="100%" stop-color="currentColor" stop-opacity="0.7" />
+              </linearGradient>
+            </defs>
+            <circle cx="14" cy="14" r="11" fill="none" stroke="url(#piplux-emblem-grad)" stroke-width="2.2" />
+            <circle cx="14" cy="14" r="4.8" fill="url(#piplux-emblem-grad)" />
+            <path d="M14 4.2v2.4M14 21.4v2.4M4.2 14h2.4M21.4 14h2.4M7.1 7.1l1.7 1.7M19.2 19.2l1.7 1.7M20.9 7.1l-1.7 1.7M8.8 19.2l-1.7 1.7"
+                  stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+          <span class="brand-name">PipLux</span>
+          <span class="brand-by">by PipPeeks</span>
+        </div>
+
+        <div class="titlebar-status" id="titlebarStatus" aria-live="polite">
+          <span class="status-dot" id="autoStatusDot" aria-hidden="true"></span>
+          <span id="autoStatusText">Auto</span>
+        </div>
+      </div>
+
+      <div class="window-controls" role="group" aria-label="Window controls">
+        <button
+          type="button"
+          class="win-btn"
+          id="btnWinMinimize"
+          title="Minimize"
+          aria-label="Minimize window"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="win-btn"
+          id="btnWinMaximize"
+          title="Maximize"
+          aria-label="Maximize or restore window"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="win-btn win-btn-close"
+          id="btnWinClose"
+          title="Close"
+          aria-label="Close window"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="workspace" id="mainWorkspace">
+      <div class="bento-grid">
+        <!-- Expressive Hero Ambient Card -->
+        <section class="card hero-card" aria-label="Ambient light readout">
+          <div class="hero-ambient-blob hero-blob-a" aria-hidden="true"></div>
+          <div class="hero-ambient-blob hero-blob-b" aria-hidden="true"></div>
+
+          <div class="hero-top">
+            <div class="hero-readout-block">
+              <div class="hero-eyebrow">
+                <span class="pill-chip mode-pill" id="liveModePill">
+                  <span class="mode-pill-icon" id="liveModeIcon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.2" fill="currentColor"/><path d="M10 2v2.2M10 15.8V18M2 10h2.2M15.8 10H18M4.3 4.3l1.6 1.6M14.1 14.1l1.6 1.6M15.7 4.3l-1.6 1.6M5.9 14.1l-1.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  </span>
+                  <span id="liveModeLabel">Auto Active</span>
+                </span>
+                <span class="pill-chip subtle-chip" id="sourceChip">Waiting for sample</span>
+                <span class="pill-chip subtle-chip" id="pauseChip" hidden>Paused</span>
+              </div>
+
+              <div class="hero-value-row">
+                <span class="hero-value" id="luminanceValue">--</span>
+                <span class="hero-unit" id="luminanceUnit">%</span>
+                <div class="hero-caption">
+                  <span class="hero-caption-title" id="luminanceDescriptor">Room brightness</span>
+                  <span class="hero-caption-sub" id="lastSampleTime">No reading yet</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-tonal btn-pill" id="btnSampleNow">
+                <svg viewBox="0 0 20 20" class="btn-icon" aria-hidden="true">
+                  <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Sample Now</span>
+              </button>
+              <button type="button" class="btn btn-outlined btn-pill" id="btnPauseToggle">
+                <svg viewBox="0 0 20 20" class="btn-icon" id="pauseIcon" aria-hidden="true">
+                  <rect x="6" y="4.5" width="3" height="11" rx="1.2" fill="currentColor"/>
+                  <rect x="11" y="4.5" width="3" height="11" rx="1.2" fill="currentColor"/>
+                </svg>
+                <span id="pauseToggleLabel">Pause 1h</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Organic Expressive Brightness Meter -->
+          <div class="hero-meter-wrap" aria-label="Brightness level relative to thresholds">
+            <div class="hero-meter-labels">
+              <span class="meter-zone-tag tag-dark">Dark &le; <strong id="meterDarkLabel">30%</strong></span>
+              <span class="meter-zone-tag tag-dead">Dead zone</span>
+              <span class="meter-zone-tag tag-light">Light &ge; <strong id="meterLightLabel">55%</strong></span>
+            </div>
+
+            <div class="hero-meter" id="heroMeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="hero-meter-deadzone" id="meterDeadzone" aria-hidden="true"></div>
+              <div class="hero-meter-fill" id="meterFill">
+                <div class="hero-meter-wave" aria-hidden="true"></div>
+              </div>
+              <div class="hero-meter-marker marker-dark" id="markerDark" aria-hidden="true">
+                <span class="marker-dot"></span>
+              </div>
+              <div class="hero-meter-marker marker-light" id="markerLight" aria-hidden="true">
+                <span class="marker-dot"></span>
+              </div>
+              <div class="hero-meter-thumb" id="meterThumb" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Pending Debounce Transition Bar -->
+          <div class="pending-banner" id="pendingBanner" hidden aria-live="polite">
+            <div class="pending-banner-row">
+              <span class="pending-label" id="pendingLabel">Switching to Dark mode...</span>
+              <span class="pending-pct" id="pendingPct">0%</span>
+            </div>
+            <div class="pending-track">
+              <div class="pending-fill" id="pendingFill"></div>
+            </div>
+          </div>
+
+          <!-- Segmented Mode Control -->
+          <div class="hero-bottom">
+            <div class="segmented-control" role="radiogroup" aria-label="Windows theme mode control">
+              <div class="segmented-indicator" id="segmentedIndicator" aria-hidden="true"></div>
+              <button type="button" class="seg-btn" role="radio" aria-checked="false" data-mode="light" id="segLight">
+                <svg viewBox="0 0 20 20" class="seg-icon" aria-hidden="true">
+                  <circle cx="10" cy="10" r="3.8" fill="currentColor"/>
+                  <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+                <span>Light</span>
+              </button>
+              <button type="button" class="seg-btn active" role="radio" aria-checked="true" data-mode="auto" id="segAuto">
+                <svg viewBox="0 0 20 20" class="seg-icon" aria-hidden="true">
+                  <path d="M10 2.5a7.5 7.5 0 1 0 7.5 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M10 2.5A7.5 7.5 0 0 1 17.5 10L10 10Z" fill="currentColor" opacity="0.85"/>
+                </svg>
+                <span>Auto</span>
+              </button>
+              <button type="button" class="seg-btn" role="radio" aria-checked="false" data-mode="dark" id="segDark">
+                <svg viewBox="0 0 20 20" class="seg-icon" aria-hidden="true">
+                  <path d="M15.8 12.2A6.5 6.5 0 0 1 7.8 4.2a6.6 6.6 0 1 0 8 8Z" fill="currentColor"/>
+                </svg>
+                <span>Dark</span>
+              </button>
+            </div>
+
+            <div class="system-state-summary" id="systemStateSummary">
+              <span class="summary-dot" aria-hidden="true"></span>
+              <span id="systemStateText">Windows: Detecting…</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ambient History Sparkline Card -->
+        <section class="card sparkline-card" aria-label="Ambient light history">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Ambient History</h2>
+              <p class="card-subtitle">Rolling luminance trend (last <span id="historyCount">0</span>/60 samples)</p>
+            </div>
+            <div class="sparkline-legend" aria-hidden="true">
+              <span class="legend-item"><span class="legend-line legend-light"></span>Light</span>
+              <span class="legend-item"><span class="legend-line legend-dark"></span>Dark</span>
+            </div>
+          </div>
+
+          <div class="sparkline-shell">
+            <svg
+              id="sparklineSvg"
+              class="sparkline-svg"
+              viewBox="0 0 560 190"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label="Ambient brightness sparkline chart"
+            >
+              <defs>
+                <linearGradient id="sparkAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" class="spark-grad-top" />
+                  <stop offset="100%" class="spark-grad-bottom" />
+                </linearGradient>
+              </defs>
+              <!-- Subtle grid lines -->
+              <g class="spark-grid" id="sparkGrid"></g>
+              <!-- Dead zone band -->
+              <rect id="sparkDeadZone" class="spark-deadzone" x="0" y="60" width="560" height="50" />
+              <!-- Threshold lines -->
+              <line id="sparkLightLine" class="spark-threshold spark-threshold-light" x1="0" y1="60" x2="560" y2="60" />
+              <line id="sparkDarkLine" class="spark-threshold spark-threshold-dark" x1="0" y1="110" x2="560" y2="110" />
+              <!-- Area + Line -->
+              <path id="sparkAreaPath" class="spark-area" d="" fill="url(#sparkAreaGrad)" />
+              <path id="sparkLinePath" class="spark-line" d="" fill="none" />
+              <!-- Latest reading dot -->
+              <circle id="sparkLatestHalo" class="spark-latest-halo" cx="-20" cy="-20" r="8" />
+              <circle id="sparkLatestDot" class="spark-latest-dot" cx="-20" cy="-20" r="4.2" />
+              <!-- Axis labels inside SVG -->
+              <text id="sparkLightText" class="spark-axis-text" x="8" y="54">Light 55%</text>
+              <text id="sparkDarkText" class="spark-axis-text" x="8" y="124">Dark 30%</text>
+            </svg>
+            <div class="sparkline-empty" id="sparklineEmpty">
+              <span>Sampling starts automatically — or use the Simulation Slider below.</span>
+            </div>
+          </div>
+
+          <div class="sparkline-footer">
+            <span class="spark-stat">Min <strong id="statMin">--</strong></span>
+            <span class="spark-stat">Avg <strong id="statAvg">--</strong></span>
+            <span class="spark-stat">Max <strong id="statMax">--</strong></span>
+          </div>
+        </section>
+
+        <!-- Calibration & Thresholds Card -->
+        <section class="card calibration-card" aria-label="Calibration and switching thresholds">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Calibration &amp; Thresholds</h2>
+              <p class="card-subtitle">Hysteresis prevents flickering when room light fluctuates</p>
+            </div>
+            <span class="pill-chip gap-chip" id="hysteresisGapChip">Gap: 25%</span>
+          </div>
+
+          <!-- Dual Threshold Visual Track -->
+          <div class="threshold-band-viz" aria-hidden="true">
+            <div class="band-seg band-dark" id="bandDark"></div>
+            <div class="band-seg band-dead" id="bandDead"></div>
+            <div class="band-seg band-light" id="bandLight"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="sliderDarkThreshold">Dark below</label>
+                <span class="slider-value" id="valDarkThreshold">30%</span>
+              </div>
+              <input
+                type="range"
+                id="sliderDarkThreshold"
+                class="m3-slider slider-dark"
+                min="0"
+                max="92"
+                step="1"
+                value="30"
+              />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="sliderLightThreshold">Light above</label>
+                <span class="slider-value" id="valLightThreshold">55%</span>
+              </div>
+              <input
+                type="range"
+                id="sliderLightThreshold"
+                class="m3-slider slider-light"
+                min="8"
+                max="100"
+                step="1"
+                value="55"
+              />
+            </div>
+          </div>
+
+          <div class="calibrate-actions">
+            <button type="button" class="btn btn-tonal btn-pill btn-sm" id="btnCalibrateDark">
+              <svg viewBox="0 0 20 20" class="btn-icon" aria-hidden="true">
+                <path d="M15.6 12A6.2 6.2 0 0 1 8 4.4a6.4 6.4 0 1 0 7.6 7.6Z" fill="currentColor"/>
+              </svg>
+              <span>Calibrate Dark</span>
+            </button>
+            <button type="button" class="btn btn-tonal btn-pill btn-sm" id="btnCalibrateLight">
+              <svg viewBox="0 0 20 20" class="btn-icon" aria-hidden="true">
+                <circle cx="10" cy="10" r="3.8" fill="currentColor"/>
+                <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <span>Calibrate Light</span>
+            </button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="timing-grid">
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="sliderSustain">Sustain duration</label>
+                <span class="slider-value" id="valSustain">8s</span>
+              </div>
+              <input
+                type="range"
+                id="sliderSustain"
+                class="m3-slider"
+                min="0"
+                max="60"
+                step="1"
+                value="8"
+              />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-label-row">
+                <label for="sliderInterval">Sample interval</label>
+                <span class="slider-value" id="valInterval">5s</span>
+              </div>
+              <input
+                type="range"
+                id="sliderInterval"
+                class="m3-slider"
+                min="2"
+                max="60"
+                step="1"
+                value="5"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Camera Sensor & Testing Card -->
+        <section class="card camera-card" aria-label="Camera sensor and testing">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Camera Sensor &amp; Testing</h2>
+              <p class="card-subtitle">Privacy-first: releases webcam immediately after each sample</p>
+            </div>
+            <span class="privacy-badge" id="privacyBadge" title="Camera LED turns off between samples">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M10 2.5 4 5v4.8c0 3.7 2.5 6.8 6 7.7 3.5-.9 6-4 6-7.7V5l-6-2.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="m7.3 10 1.8 1.8 3.6-3.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>LED Off</span>
+            </span>
+          </div>
+
+          <div class="field-row">
+            <label for="cameraSelect" class="field-label">Ambient camera</label>
+            <div class="select-row">
+              <select id="cameraSelect" class="m3-select">
+                <option value="">Default camera</option>
+              </select>
+              <button
+                type="button"
+                class="icon-btn"
+                id="btnRefreshCameras"
+                title="Refresh camera list"
+                aria-label="Refresh camera list"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="camera-status" id="cameraStatus" data-state="sleeping" role="status" aria-live="polite">
+            <span class="cam-status-dot" aria-hidden="true"></span>
+            <span class="cam-status-text" id="cameraStatusText">Sensor ready — sleeps between samples</span>
+          </div>
+
+          <!-- Optional Live Preview -->
+          <div class="switch-row compact-switch">
+            <div class="switch-copy">
+              <span class="switch-label" id="labelLivePreview">Live Preview</span>
+              <span class="switch-hint">Keep camera open to inspect framing</span>
+            </div>
+            <label class="m3-switch">
+              <input type="checkbox" id="togglePreview" aria-labelledby="labelLivePreview" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="preview-frame" id="previewFrame" hidden>
+            <video id="cameraPreviewVideo" autoplay muted playsinline></video>
+            <div class="preview-overlay">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>Live preview active</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Simulation Fallback -->
+          <div class="switch-row compact-switch">
+            <div class="switch-copy">
+              <span class="switch-label" id="labelSimMode">Simulation Slider</span>
+              <span class="switch-hint">Test theme switching without a webcam</span>
+            </div>
+            <label class="m3-switch">
+              <input type="checkbox" id="toggleSimulation" aria-labelledby="labelSimMode" />
+              <span class="switch-track"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="simulation-panel" id="simulationPanel" hidden>
+            <div class="slider-label-row">
+              <label for="sliderSimulation">Simulated room brightness</label>
+              <span class="slider-value" id="valSimulation">45%</span>
+            </div>
+            <input
+              type="range"
+              id="sliderSimulation"
+              class="m3-slider slider-sim"
+              min="0"
+              max="100"
+              step="1"
+              value="45"
+            />
+            <div class="sim-presets">
+              <button type="button" class="chip-btn" data-sim="8">Pitch Dark (8%)</button>
+              <button type="button" class="chip-btn" data-sim="42">Neutral (42%)</button>
+              <button type="button" class="chip-btn" data-sim="85">Bright Day (85%)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Preferences Card -->
+        <section class="card preferences-card" aria-label="Application preferences">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Preferences</h2>
+              <p class="card-subtitle">Choose how PipLux updates Windows and lives in your tray</p>
+            </div>
+          </div>
+
+          <div class="switch-list">
+            <div class="switch-row">
+              <div class="switch-copy">
+                <span class="switch-label" id="labelApplyApps">Apply to Apps</span>
+                <span class="switch-hint">Switch app surfaces (Explorer, Settings, browsers)</span>
+              </div>
+              <label class="m3-switch">
+                <input type="checkbox" id="toggleApplyApps" aria-labelledby="labelApplyApps" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-copy">
+                <span class="switch-label" id="labelApplySystem">Apply to System (Taskbar / Start)</span>
+                <span class="switch-hint">Switch Windows shell, taskbar, and Start menu</span>
+              </div>
+              <label class="m3-switch">
+                <input type="checkbox" id="toggleApplySystem" aria-labelledby="labelApplySystem" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-copy">
+                <span class="switch-label" id="labelStartup">Start with Windows</span>
+                <span class="switch-hint">Launch automatically when you sign in</span>
+              </div>
+              <label class="m3-switch">
+                <input type="checkbox" id="toggleStartup" aria-labelledby="labelStartup" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-copy">
+                <span class="switch-label" id="labelTray">Minimize to Tray</span>
+                <span class="switch-hint">Keep sensing in the background when closed</span>
+              </div>
+              <label class="m3-switch">
+                <input type="checkbox" id="toggleTray" aria-labelledby="labelTray" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div class="switch-row">
+              <div class="switch-copy">
+                <span class="switch-label" id="labelFollowSystem">UI Theme Follows System</span>
+                <span class="switch-hint">Match PipLux colors to the active Windows theme</span>
+              </div>
+              <label class="m3-switch">
+                <input type="checkbox" id="toggleFollowSystem" aria-labelledby="labelFollowSystem" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pref-footer">
+            <span class="pref-brand">PipLux &middot; PipPeeks Ambient Engine</span>
+            <button type="button" class="link-btn" id="btnToggleIndefinitePause">Pause indefinitely</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Expressive Toast Feedback -->
+    <div class="toast-region" aria-live="polite" aria-atomic="true">
+      <div class="toast" id="toast" hidden>
+        <span class="toast-dot" id="toastDot" aria-hidden="true"></span>
+        <span class="toast-message" id="toastMessage"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="cameraSensor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

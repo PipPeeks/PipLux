@@ -1,0 +1,47 @@
+{
+  "name": "piplux",
+  "version": "1.0.0",
+  "productName": "PipLux",
+  "appId": "com.pippeeks.piplux",
+  "description": "Ambient webcam-driven Light/Dark mode switcher for Windows by PipPeeks",
+  "author": "PipPeeks",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "node node_modules/electron/cli.js .",
+    "test": "node --test tests/*.test.js",
+    "dist:portable": "node node_modules/electron-builder/cli.js --win portable",
+    "dist:installer": "node node_modules/electron-builder/cli.js --win nsis",
+    "generate-icons": "node scripts/generate-icons.js"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.pippeeks.piplux",
+    "productName": "PipLux",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "PipLux-Portable-${version}.exe"
+    },
+    "nsis": {
+      "artifactName": "PipLux-Setup-${version}.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
